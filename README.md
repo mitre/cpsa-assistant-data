@@ -42,14 +42,39 @@ to let us know where this software is being used.
 
 ## Datasets
 
-| Dataset | Database path | Description |
+| Dataset | Distributed file | Description |
 | --- | --- | --- |
 | Seeds | `datasets/seeds/protocol_seeds.db` | Seed protocols, goals, CPSA analyses, and repair suggestions. |
 | Payload augmentations | `datasets/augmentations/protocol_augmentations.db` | Seed protocols augmented by modifying message payloads. |
-| Interleaving augmentations | `datasets/interleavings/protocol_interleavings.db` | Protocols augmented by interleaving pairs of seed protocols. |
+| Interleaving augmentations | `datasets/interleavings/protocol_interleavings.db.gz` | Protocols augmented by interleaving pairs of seed protocols. Distributed compressed through Git LFS. |
 
 Both payload augmentations and interleavings are augmentation datasets derived
 from the seed protocols.
+
+## Download and extract
+
+Install [Git LFS](https://git-lfs.com/) before cloning to download the compressed
+interleavings database. On macOS with Homebrew:
+
+```bash
+brew install git-lfs
+```
+
+Then run:
+
+```bash
+git lfs install
+git clone https://github.com/mitre/cpsa-assistant-data.git
+cd cpsa-assistant-data
+git lfs pull
+gzip -dk datasets/interleavings/protocol_interleavings.db.gz
+```
+
+If you already cloned the repository, run `git lfs install` and `git lfs pull`
+inside your checkout before extracting. The extraction keeps the `.gz` archive
+and creates `protocol_interleavings.db` beside it. Allow approximately 7 GB of
+additional disk space for the extracted database. Open and configure the extracted
+`.db` file, rather than the compressed archive. Do not commit the extracted copy.
 
 ## Inspect the databases
 
@@ -79,13 +104,7 @@ inspection is not required.
 
 ## Use the datasets
 
-Clone this repository or download the required database files:
-
-```bash
-git clone https://github.com/mitre/cpsa-assistant-data.git
-```
-
-Set the downloaded database locations in your
+After downloading and extracting the databases, set their locations in your
 [CPSA Assistant](https://github.com/mitre/cpsa-assistant) workspace's
 `config/databases.toml`:
 
@@ -96,6 +115,9 @@ payload_augs = "/absolute/path/to/cpsa-assistant-data/datasets/augmentations/pro
 interleavings = "/absolute/path/to/cpsa-assistant-data/datasets/interleavings/protocol_interleavings.db"
 ```
 
-See the [dataset guides](https://github.com/mitre/cpsa-assistant/tree/main/docs/datasets)
-for construction, generation, and sampling details. For training models with these
-datasets, see [cpsa-ow-models](https://github.com/mitre/cpsa-ow-models).
+You can also generate payload augmentations and interleavings from Seeds using
+the [CPSA Assistant dataset workflows](https://github.com/mitre/cpsa-assistant/tree/main/docs/datasets).
+Interleaving generation and CPSA validation can take a long time; the workflow
+separates these stages so they can be run independently. Those guides also cover
+construction and sampling details. For training models with these datasets, see
+[cpsa-ow-models](https://github.com/mitre/cpsa-ow-models).
