@@ -9,7 +9,7 @@ Analyzer (CPSA), and repair suggestions.
 **Authors:** Lauren Brandt, Andres Molina-Markham, Paul D. Rowe, and Antonia
 Januszewicz — The MITRE Corporation.
 
-The datasets are provided as SQLite databases and individual JSON files.
+The datasets are distributed as SQLite databases.
 Downloading and inspecting the data does not require installing CPSA Assistant.
 
 ## Related repositories
@@ -20,7 +20,7 @@ These three repositories accompany *Large Language Models to Improve Cryptograph
 | --- | --- |
 | [cpsa-assistant](https://github.com/mitre/cpsa-assistant) | Protocol repair prompts, evaluation, dataset generation, reward, and score. |
 | [cpsa-ow-models](https://github.com/mitre/cpsa-ow-models) | GRPO and supervised fine-tuning of open-weight models, with model serving instructions. |
-| [cpsa-assistant-data](https://github.com/mitre/cpsa-assistant-data) | Released Seeds SQLite database and individual JSON data points. |
+| [cpsa-assistant-data](https://github.com/mitre/cpsa-assistant-data) | SQLite datasets: Seeds, payload augmentations, and interleaving augmentations. |
 
 ## Notice
 
@@ -40,71 +40,62 @@ This project contains content developed by The MITRE Corporation. If this code i
 project, it is requested that you send an email to opensource@mitre.org in order
 to let us know where this software is being used.
 
-## Dataset contents
+## Datasets
 
-The current release contains Seeds:
+| Dataset | Database path | Description |
+| --- | --- | --- |
+| Seeds | `datasets/seeds/protocol_seeds.db` | Seed protocols, goals, CPSA analyses, and repair suggestions. |
+| Payload augmentations | `datasets/augmentations/protocol_augmentations.db` | Seed protocols augmented by modifying message payloads. |
+| Interleaving augmentations | `datasets/interleavings/protocol_interleavings.db` | Protocols augmented by interleaving pairs of seed protocols. |
 
-```text
-datasets/seeds/
-  protocol_seeds.db
-  schema.sql
-  manifest.json
-  datapoints/
-    *.json
+Both payload augmentations and interleavings are augmentation datasets derived
+from the seed protocols.
+
+## Inspect the databases
+
+The `.db` files are SQLite databases. Open them with
+[DB Browser for SQLite](https://sqlitebrowser.org/) to browse the `protocols`,
+`queries`, and `suggestions` tables.
+
+Alternatively, use the SQLite command-line tool from this repository's root:
+
+```bash
+sqlite3 -readonly datasets/seeds/protocol_seeds.db
 ```
 
-The SQLite database and JSON files provide two representations of the same data.
-`schema.sql` describes the database tables; `manifest.json` records row counts,
-file names, and SHA-256 checksums for the database, schema, and JSON files.
+List the tables, view the protocol schema, and inspect a few protocols:
 
-## What is in each data-point file?
+```sql
+.tables
+.schema protocols
+SELECT id, name FROM protocols LIMIT 5;
+.quit
+```
 
-The paper defines a data point as **(p, g, a, a_c, s)**. Each JSON file contains:
+Replace the database path to inspect either augmentation dataset. For evaluation
+or dataset generation, configure the paths in
+[CPSA Assistant](https://github.com/mitre/cpsa-assistant); manual database
+inspection is not required.
 
-| JSON section | Paper components and stored fields |
-| --- | --- |
-| `protocol` | `p`: every column of the linked `protocols` row, including `defprotocol`, name, and provenance. |
-| `goal` | `g`, `a`, and `a_c`: every column of the linked `queries` row, including `defgoal`, `cpsa_analysis`, and `shapes`. |
-| `suggestion` | `s`: every column of one `suggestions` row, including edits in `modify_protocol`, type, rationale, reward, and score. |
+## Use the datasets
 
-There is **one file per suggestion**, with its associated protocol, goal, and
-analyses repeated as needed. Multiple goals per protocol and multiple suggestions
-per goal are retained. The filename includes the source protocol, goal, and
-suggestion IDs; IDs remain stable when those source IDs are retained.
-
-`shapes` and `modify_protocol` are decoded from SQLite JSON text into JSON arrays.
-Nulls remain null. All other column values are retained, including original CPSA
-text, timestamps, IDs, and stored numeric metrics. The SQLite snapshot retains
-the original serialized JSON text as well. Analyses, rewards, and scores are
-provided as stored in the source database.
-
-All protocol and goal rows remain in the SQLite snapshot, including those
-without suggestions. Such rows do not produce complete data-point JSON files.
-
-Each data-point JSON file and the manifest include a `_copyright` field. The
-schema has a SQL copyright comment. The SQLite snapshot's contents, schema,
-metrics, and protocol text remain unchanged. License and notice files are kept
-at the project root: see [LICENSE](LICENSE) and [NOTICE](NOTICE).
-
-## Use the released data
-
-Clone the public data repository:
+Clone this repository or download the required database files:
 
 ```bash
 git clone https://github.com/mitre/cpsa-assistant-data.git
 ```
 
-Install and configure [CPSA Assistant](https://github.com/mitre/cpsa-assistant), then
-point its workspace's `config/databases.toml` at the downloaded snapshot:
+Set the downloaded database locations in your
+[CPSA Assistant](https://github.com/mitre/cpsa-assistant) workspace's
+`config/databases.toml`:
 
 ```toml
 [databases]
 seeds = "/absolute/path/to/cpsa-assistant-data/datasets/seeds/protocol_seeds.db"
+payload_augs = "/absolute/path/to/cpsa-assistant-data/datasets/augmentations/protocol_augmentations.db"
+interleavings = "/absolute/path/to/cpsa-assistant-data/datasets/interleavings/protocol_interleavings.db"
 ```
 
-This repository currently includes Seeds. Generate Augmentations and Interleavings
-with the [CPSA Assistant dataset workflows](https://github.com/mitre/cpsa-assistant/tree/main/docs/datasets).
-For model training, see [cpsa-ow-models](https://github.com/mitre/cpsa-ow-models).
-
-JSON files allow inspection and reuse without SQLite tooling. The database can
-be used directly by the existing evaluation and generation commands.
+See the [dataset guides](https://github.com/mitre/cpsa-assistant/tree/main/docs/datasets)
+for construction, generation, and sampling details. For training models with these
+datasets, see [cpsa-ow-models](https://github.com/mitre/cpsa-ow-models).
