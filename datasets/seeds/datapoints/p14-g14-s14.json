@@ -1,0 +1,64 @@
+{
+  "_copyright": "© 2026 The MITRE Corporation. All Rights Reserved.",
+  "datapoint_id": "p14-g14-s14",
+  "format_version": 1,
+  "goal": {
+    "cpsa_analysis": "(comment \"CPSA 4.4.7\")\n(comment \"All input read from /tmp/cpsa/8t469ior.scm\")\n\n(defprotocol ns_hash basic\n  (defrole init\n    (vars (n1 n2 data) (a b name))\n    (trace (send (enc n1 a (pubk b)))\n      (recv (cat (hash n1) (enc n2 (pubk a)))) (send (hash n2))))\n  (defrole resp\n    (vars (n1 n2 data) (a b name))\n    (trace (recv (enc n1 a (pubk b)))\n      (send (cat (hash n1) (enc n2 (pubk a)))) (recv (hash n2))))\n  (defgenrule neqRl_indx\n    (forall ((x indx)) (implies (fact neq x x) (false))))\n  (defgenrule neqRl_strd\n    (forall ((x strd)) (implies (fact neq x x) (false))))\n  (defgenrule neqRl_mesg\n    (forall ((x mesg)) (implies (fact neq x x) (false)))))\n\n(defskeleton ns_hash\n  (vars (n2 n1 data) (a b name))\n  (defstrand resp 3 (n1 n1) (n2 n2) (a a) (b b))\n  (non-orig (privk a) (privk b))\n  (uniq-orig n2)\n  (goals\n    (forall ((n2 data) (a b name) (z strd))\n      (implies\n        (and (p \"resp\" z 3) (p \"resp\" \"n2\" z n2) (p \"resp\" \"b\" z b)\n          (p \"resp\" \"a\" z a) (non (privk a)) (non (privk b))\n          (uniq-at n2 z 1))\n        (exists ((z-0 strd))\n          (and (p \"init\" z-0 3) (p \"init\" \"n2\" z-0 n2)\n            (p \"init\" \"a\" z-0 a) (p \"init\" \"b\" z-0 b) (prec z 1 z-0 1)\n            (prec z-0 2 z 2))))))\n  (traces\n    ((recv (enc n1 a (pubk b))) (send (cat (hash n1) (enc n2 (pubk a))))\n      (recv (hash n2))))\n  (label 0)\n  (unrealized (0 2))\n  (maps ((0) ((n2 n2) (a a) (b b) (n1 n1))))\n  (origs (n2 (0 1)))\n  (comment \"3 in cohort - 3 not yet seen\"))\n\n(defskeleton ns_hash\n  (vars (n2 n1 n1-0 data) (a b a-0 b-0 name))\n  (defstrand resp 3 (n1 n1) (n2 n2) (a a) (b b))\n  (defstrand init 3 (n1 n1-0) (n2 n2) (a a-0) (b b-0))\n  (precedes ((0 1) (1 1)) ((1 2) (0 2)))\n  (non-orig (privk a) (privk b))\n  (uniq-orig n2)\n  (goals\n    (forall ((n2 data) (a b name) (z strd))\n      (implies\n        (and (p \"resp\" z 3) (p \"resp\" \"n2\" z n2) (p \"resp\" \"b\" z b)\n          (p \"resp\" \"a\" z a) (non (privk a)) (non (privk b))\n          (uniq-at n2 z 1))\n        (exists ((z-0 strd))\n          (and (p \"init\" z-0 3) (p \"init\" \"n2\" z-0 n2)\n            (p \"init\" \"a\" z-0 a) (p \"init\" \"b\" z-0 b) (prec z 1 z-0 1)\n            (prec z-0 2 z 2))))))\n  (operation encryption-test (added-strand init 3) (hash n2) (0 2))\n  (strand-map 0)\n  (traces\n    ((recv (enc n1 a (pubk b))) (send (cat (hash n1) (enc n2 (pubk a))))\n      (recv (hash n2)))\n    ((send (enc n1-0 a-0 (pubk b-0)))\n      (recv (cat (hash n1-0) (enc n2 (pubk a-0)))) (send (hash n2))))\n  (label 1)\n  (parent 0)\n  (unrealized (1 1))\n  (maps ((0) ((n2 n2) (a a) (b b) (n1 n1))))\n  (comment \"1 in cohort - 1 not yet seen\"))\n\n(defskeleton ns_hash\n  (vars (n2 n1 n2-0 data) (a b a-0 b-0 name))\n  (defstrand resp 3 (n1 n1) (n2 n2) (a a) (b b))\n  (defstrand resp 2 (n1 n2) (n2 n2-0) (a a-0) (b b-0))\n  (precedes ((0 1) (1 0)) ((1 1) (0 2)))\n  (non-orig (privk a) (privk b))\n  (uniq-orig n2)\n  (goals\n    (forall ((n2 data) (a b name) (z strd))\n      (implies\n        (and (p \"resp\" z 3) (p \"resp\" \"n2\" z n2) (p \"resp\" \"b\" z b)\n          (p \"resp\" \"a\" z a) (non (privk a)) (non (privk b))\n          (uniq-at n2 z 1))\n        (exists ((z-0 strd))\n          (and (p \"init\" z-0 3) (p \"init\" \"n2\" z-0 n2)\n            (p \"init\" \"a\" z-0 a) (p \"init\" \"b\" z-0 b) (prec z 1 z-0 1)\n            (prec z-0 2 z 2))))))\n  (operation encryption-test (added-strand resp 2) (hash n2) (0 2))\n  (strand-map 0)\n  (traces\n    ((recv (enc n1 a (pubk b))) (send (cat (hash n1) (enc n2 (pubk a))))\n      (recv (hash n2)))\n    ((recv (enc n2 a-0 (pubk b-0)))\n      (send (cat (hash n2) (enc n2-0 (pubk a-0))))))\n  (label 2)\n  (parent 0)\n  (unrealized (1 0))\n  (dead)\n  (maps ((0) ((n2 n2) (a a) (b b) (n1 n1))))\n  (comment \"empty cohort\"))\n\n(defskeleton ns_hash\n  (vars (n2 n1 data) (a b name))\n  (defstrand resp 3 (n1 n1) (n2 n2) (a a) (b b))\n  (deflistener n2)\n  (precedes ((0 1) (1 0)) ((1 1) (0 2)))\n  (non-orig (privk a) (privk b))\n  (uniq-orig n2)\n  (goals\n    (forall ((n2 data) (a b name) (z strd))\n      (implies\n        (and (p \"resp\" z 3) (p \"resp\" \"n2\" z n2) (p \"resp\" \"b\" z b)\n          (p \"resp\" \"a\" z a) (non (privk a)) (non (privk b))\n          (uniq-at n2 z 1))\n        (exists ((z-0 strd))\n          (and (p \"init\" z-0 3) (p \"init\" \"n2\" z-0 n2)\n            (p \"init\" \"a\" z-0 a) (p \"init\" \"b\" z-0 b) (prec z 1 z-0 1)\n            (prec z-0 2 z 2))))))\n  (operation encryption-test (added-listener n2) (hash n2) (0 2))\n  (strand-map 0)\n  (traces\n    ((recv (enc n1 a (pubk b))) (send (cat (hash n1) (enc n2 (pubk a))))\n      (recv (hash n2))) ((recv n2) (send n2)))\n  (label 3)\n  (parent 0)\n  (unrealized (1 0))\n  (dead)\n  (maps ((0) ((n2 n2) (a a) (b b) (n1 n1))))\n  (comment \"empty cohort\"))\n\n(defskeleton ns_hash\n  (vars (n2 n1 n1-0 data) (a b b-0 name))\n  (defstrand resp 3 (n1 n1) (n2 n2) (a a) (b b))\n  (defstrand init 3 (n1 n1-0) (n2 n2) (a a) (b b-0))\n  (precedes ((0 1) (1 1)) ((1 2) (0 2)))\n  (non-orig (privk a) (privk b))\n  (uniq-orig n2)\n  (goals\n    (forall ((n2 data) (a b name) (z strd))\n      (implies\n        (and (p \"resp\" z 3) (p \"resp\" \"n2\" z n2) (p \"resp\" \"b\" z b)\n          (p \"resp\" \"a\" z a) (non (privk a)) (non (privk b))\n          (uniq-at n2 z 1))\n        (exists ((z-0 strd))\n          (and (p \"init\" z-0 3) (p \"init\" \"n2\" z-0 n2)\n            (p \"init\" \"a\" z-0 a) (p \"init\" \"b\" z-0 b) (prec z 1 z-0 1)\n            (prec z-0 2 z 2))))))\n  (operation nonce-test (contracted (a-0 a)) n2 (1 1) (enc n2 (pubk a)))\n  (strand-map 0 1)\n  (traces\n    ((recv (enc n1 a (pubk b))) (send (cat (hash n1) (enc n2 (pubk a))))\n      (recv (hash n2)))\n    ((send (enc n1-0 a (pubk b-0)))\n      (recv (cat (hash n1-0) (enc n2 (pubk a)))) (send (hash n2))))\n  (label 4)\n  (parent 1)\n  (realized)\n  (shape)\n  (satisfies (no (p \"init\" \"b\" z-0 b) (n2 n2) (a a) (b b) (z 0)))\n  (maps ((0) ((n2 n2) (a a) (b b) (n1 n1))))\n  (origs (n2 (0 1))))\n\n(comment \"Nothing left to do\")",
+    "created_at": "2026-04-15 16:46:07",
+    "defgoal": "(defgoal ns_hash\n  (forall ((n2 data) (a b name) (z strd))\n    (implies\n      (and (p \"resp\" z 3) (p \"resp\" \"n2\" z n2) ;(p \"resp\" \"n1\" z n1)\n        (p \"resp\" \"b\" z b) (p \"resp\" \"a\" z a) (non (privk a))\n        (non (privk b)) (uniq-at n2 z 1))\n      (exists ((z-0 strd))\n        (and (p \"init\" z-0 3) ;(p \"init\" \"n1\" z-0 n1)\n          (p \"init\" \"n2\" z-0 n2) (p \"init\" \"a\" z-0 a)\n          (p \"init\" \"b\" z-0 b) (prec z 1 z-0 1) (prec z-0 2 z 2))))))",
+    "goal_type": "authentication",
+    "id": 14,
+    "protocol_id": 14,
+    "shapes": [
+      {
+        "diff_vars": [
+          {
+            "role": "init",
+            "values": {
+              "b": "b-0",
+              "n1": "n1-0"
+            }
+          }
+        ],
+        "goal_not_satisfied": "(p \"init\" \"b\" z-0 b) (n2 n2) (a a) (b b) (z 0)",
+        "message_flow": [
+          "resp (message 1) --> init (message 1) \t:message not in agreement, not authenticated; encrypted message; contains hash. resp sends (send (cat (hash n1) (enc n2 (pubk a)))) but init receives (recv (cat (hash n1-0) (enc n2 (pubk a))))",
+          "init (message 2) --> resp (message 2) \t:message authenticated; not encrypted message; contains hash"
+        ],
+        "must_exist_roles": [
+          "resp",
+          "init"
+        ]
+      }
+    ]
+  },
+  "protocol": {
+    "augmented_from": null,
+    "created_at": "2026-04-15 16:40:03",
+    "defprotocol": "(defprotocol ns_hash basic\n  (defrole init\n    (vars (n1 n2 data) (a b name))\n    (trace\n     (send (enc n1 a (pubk b)))\n     (recv (cat (hash n1) (enc n2 (pubk a))))\n     (send (hash n2))))\n  (defrole resp\n    (vars (n1 n2 data) (a b name))\n    (trace\n     (recv (enc n1 a (pubk b)))\n     (send (cat (hash n1) (enc n2 (pubk a))))\n     (recv (hash n2)))))",
+    "defprotocol_hash": "6045083e8967e43a33f4736a35da496375069eaa06fac69d00969c1e0781bf9f",
+    "id": 14,
+    "name": "tmpwzo867_1"
+  },
+  "suggestion": {
+    "created_at": "2026-04-15 16:52:46",
+    "id": 14,
+    "modify_protocol": [
+      {
+        "message_locn": 2,
+        "modified_message": "(hash n2 b)",
+        "role": "resp"
+      },
+      {
+        "message_locn": 2,
+        "modified_message": "(hash n2 b)",
+        "role": "init"
+      }
+    ],
+    "query_id": 14,
+    "rationale": "",
+    "reward": 1.0,
+    "score": 1.0,
+    "type": "Missing_vars"
+  }
+}

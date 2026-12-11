@@ -1,0 +1,66 @@
+{
+  "_copyright": "© 2026 The MITRE Corporation. All Rights Reserved.",
+  "datapoint_id": "p8-g9-s7",
+  "format_version": 1,
+  "goal": {
+    "cpsa_analysis": "(comment \"CPSA 4.4.7\")\n(comment \"All input read from /tmp/cpsa/2pvcrhnf.scm\")\n\n(defprotocol paywave basic\n  (defrole reader\n    (vars (r c name) (opts nr text) (sel nc mesg))\n    (trace (send (cat r opts)) (recv (cat r c sel)) (send (cat r c nr))\n      (recv (cat r c nr nc)) (send (enc nr nc (privk r)))\n      (recv (enc nr nc r (privk c))))\n    (uniq-orig nr))\n  (defrole card\n    (vars (r c name) (opts nr mesg) (sel nc text))\n    (trace (recv (cat r opts)) (send (cat r c sel)) (recv (cat r c nr))\n      (send (cat r c nr nc)) (recv (enc nr nc (privk r)))\n      (send (enc nr nc r (privk c))))\n    (uniq-orig nc))\n  (defgenrule neqRl_indx\n    (forall ((x indx)) (implies (fact neq x x) (false))))\n  (defgenrule neqRl_strd\n    (forall ((x strd)) (implies (fact neq x x) (false))))\n  (defgenrule neqRl_mesg\n    (forall ((x mesg)) (implies (fact neq x x) (false)))))\n\n(defskeleton paywave\n  (vars (sel nc mesg) (opts nr text) (r c name))\n  (defstrand reader 6 (sel sel) (nc nc) (opts opts) (nr nr) (r r) (c c))\n  (non-orig (privk r) (privk c))\n  (uniq-orig nr)\n  (goals\n    (forall ((sel nc mesg) (opts nr text) (r c name) (z strd))\n      (implies\n        (and (p \"reader\" z 6) (p \"reader\" \"sel\" z sel)\n          (p \"reader\" \"nc\" z nc) (p \"reader\" \"opts\" z opts)\n          (p \"reader\" \"nr\" z nr) (p \"reader\" \"r\" z r)\n          (p \"reader\" \"c\" z c) (non (privk r)) (non (privk c))\n          (uniq-at nr z 2))\n        (exists ((z-0 strd))\n          (and (p \"card\" z-0 6) (p \"card\" \"opts\" z-0 opts)\n            (p \"card\" \"nr\" z-0 nr) (p \"card\" \"sel\" z-0 sel)\n            (p \"card\" \"nc\" z-0 nc) (p \"card\" \"r\" z-0 r)\n            (p \"card\" \"c\" z-0 c) (prec z 2 z-0 2) (prec z 4 z-0 4)\n            (prec z-0 3 z 3) (prec z-0 5 z 5))))))\n  (traces\n    ((send (cat r opts)) (recv (cat r c sel)) (send (cat r c nr))\n      (recv (cat r c nr nc)) (send (enc nr nc (privk r)))\n      (recv (enc nr nc r (privk c)))))\n  (label 0)\n  (unrealized (0 5))\n  (maps ((0) ((sel sel) (nc nc) (opts opts) (nr nr) (r r) (c c))))\n  (origs (nr (0 2)))\n  (comment \"1 in cohort - 1 not yet seen\"))\n\n(defskeleton paywave\n  (vars (sel opts mesg) (opts-0 nr sel-0 nc text) (r c name))\n  (defstrand reader 6 (sel sel) (nc nc) (opts opts-0) (nr nr) (r r)\n    (c c))\n  (defstrand card 6 (opts opts) (nr nr) (sel sel-0) (nc nc) (r r) (c c))\n  (precedes ((0 2) (1 2)) ((1 3) (0 3)) ((1 5) (0 5)))\n  (non-orig (privk r) (privk c))\n  (uniq-orig nr nc)\n  (goals\n    (forall ((sel nc mesg) (opts nr text) (r c name) (z strd))\n      (implies\n        (and (p \"reader\" z 6) (p \"reader\" \"sel\" z sel)\n          (p \"reader\" \"nc\" z nc) (p \"reader\" \"opts\" z opts)\n          (p \"reader\" \"nr\" z nr) (p \"reader\" \"r\" z r)\n          (p \"reader\" \"c\" z c) (non (privk r)) (non (privk c))\n          (uniq-at nr z 2))\n        (exists ((z-0 strd))\n          (and (p \"card\" z-0 6) (p \"card\" \"opts\" z-0 opts)\n            (p \"card\" \"nr\" z-0 nr) (p \"card\" \"sel\" z-0 sel)\n            (p \"card\" \"nc\" z-0 nc) (p \"card\" \"r\" z-0 r)\n            (p \"card\" \"c\" z-0 c) (prec z 2 z-0 2) (prec z 4 z-0 4)\n            (prec z-0 3 z 3) (prec z-0 5 z 5))))))\n  (operation encryption-test (added-strand card 6)\n    (enc nr nc r (privk c)) (0 5))\n  (strand-map 0)\n  (traces\n    ((send (cat r opts-0)) (recv (cat r c sel)) (send (cat r c nr))\n      (recv (cat r c nr nc)) (send (enc nr nc (privk r)))\n      (recv (enc nr nc r (privk c))))\n    ((recv (cat r opts)) (send (cat r c sel-0)) (recv (cat r c nr))\n      (send (cat r c nr nc)) (recv (enc nr nc (privk r)))\n      (send (enc nr nc r (privk c)))))\n  (label 1)\n  (parent 0)\n  (unrealized (1 4))\n  (maps ((0) ((sel sel) (nc nc) (opts opts-0) (nr nr) (r r) (c c))))\n  (comment \"1 in cohort - 1 not yet seen\"))\n\n(defskeleton paywave\n  (vars (sel opts mesg) (opts-0 nr sel-0 nc text) (r c name))\n  (defstrand reader 6 (sel sel) (nc nc) (opts opts-0) (nr nr) (r r)\n    (c c))\n  (defstrand card 6 (opts opts) (nr nr) (sel sel-0) (nc nc) (r r) (c c))\n  (precedes ((0 2) (1 2)) ((0 4) (1 4)) ((1 3) (0 3)) ((1 5) (0 5)))\n  (non-orig (privk r) (privk c))\n  (uniq-orig nr nc)\n  (goals\n    (forall ((sel nc mesg) (opts nr text) (r c name) (z strd))\n      (implies\n        (and (p \"reader\" z 6) (p \"reader\" \"sel\" z sel)\n          (p \"reader\" \"nc\" z nc) (p \"reader\" \"opts\" z opts)\n          (p \"reader\" \"nr\" z nr) (p \"reader\" \"r\" z r)\n          (p \"reader\" \"c\" z c) (non (privk r)) (non (privk c))\n          (uniq-at nr z 2))\n        (exists ((z-0 strd))\n          (and (p \"card\" z-0 6) (p \"card\" \"opts\" z-0 opts)\n            (p \"card\" \"nr\" z-0 nr) (p \"card\" \"sel\" z-0 sel)\n            (p \"card\" \"nc\" z-0 nc) (p \"card\" \"r\" z-0 r)\n            (p \"card\" \"c\" z-0 c) (prec z 2 z-0 2) (prec z 4 z-0 4)\n            (prec z-0 3 z 3) (prec z-0 5 z 5))))))\n  (operation encryption-test (displaced 2 0 reader 5)\n    (enc nr nc (privk r)) (1 4))\n  (strand-map 0 1)\n  (traces\n    ((send (cat r opts-0)) (recv (cat r c sel)) (send (cat r c nr))\n      (recv (cat r c nr nc)) (send (enc nr nc (privk r)))\n      (recv (enc nr nc r (privk c))))\n    ((recv (cat r opts)) (send (cat r c sel-0)) (recv (cat r c nr))\n      (send (cat r c nr nc)) (recv (enc nr nc (privk r)))\n      (send (enc nr nc r (privk c)))))\n  (label 2)\n  (parent 1)\n  (realized)\n  (shape)\n  (satisfies\n    (no (p \"card\" \"sel\" z-0 sel) (p \"card\" \"opts\" z-0 opts) (sel sel)\n      (nc nc) (opts opts-0) (nr nr) (r r) (c c) (z 0)))\n  (maps ((0) ((sel sel) (nc nc) (opts opts-0) (nr nr) (r r) (c c))))\n  (origs (nr (0 2)) (nc (1 3))))\n\n(comment \"Nothing left to do\")",
+    "created_at": "2026-04-15 16:46:07",
+    "defgoal": "(defgoal paywave\n  (forall ((sel nc mesg) (opts nr text) (r c name) (z strd))\n    (implies\n      (and (p \"reader\" z 6) (p \"reader\" \"sel\" z sel)\n        (p \"reader\" \"nc\" z nc) (p \"reader\" \"opts\" z opts)\n        (p \"reader\" \"nr\" z nr) (p \"reader\" \"r\" z r) (p \"reader\" \"c\" z c)\n        (non (privk r)) (non (privk c)) (uniq-at nr z 2))\n      (exists ((z-0 strd))\n        (and (p \"card\" z-0 6)\n          (p \"card\" \"opts\" z-0 opts) (p \"card\" \"nr\" z-0 nr)\n          (p \"card\" \"sel\" z-0 sel) (p \"card\" \"nc\" z-0 nc)\n          (p \"card\" \"r\" z-0 r) (p \"card\" \"c\" z-0 c) \n          (prec z 2 z-0 2) (prec z 4 z-0 4) \n          (prec z-0 3 z 3) (prec z-0 5 z 5))))))",
+    "goal_type": "authentication",
+    "id": 9,
+    "protocol_id": 8,
+    "shapes": [
+      {
+        "diff_vars": [
+          {
+            "role": "card",
+            "values": {
+              "opts": "opts",
+              "sel": "sel-0"
+            }
+          }
+        ],
+        "goal_not_satisfied": "(p \"card\" \"sel\" z-0 sel) (p \"card\" \"opts\" z-0 opts) (sel sel) (nc nc) (opts opts-0) (nr nr) (r r) (c c) (z 0)",
+        "message_flow": [
+          "reader (message 2) --> card (message 2) \t:message authenticated; not encrypted message",
+          "card (message 3) --> reader (message 3) \t:message authenticated; not encrypted message",
+          "reader (message 4) --> card (message 4) \t:message authenticated; encrypted message",
+          "card (message 5) --> reader (message 5) \t:message authenticated; encrypted message"
+        ],
+        "must_exist_roles": [
+          "reader",
+          "card"
+        ]
+      }
+    ]
+  },
+  "protocol": {
+    "augmented_from": null,
+    "created_at": "2026-04-15 16:40:03",
+    "defprotocol": "(defprotocol paywave basic\n  (defrole reader\n    (vars (r c name) (opts nr text) (sel nc mesg))\n    (trace (send (cat r opts)) (recv (cat r c sel)) (send (cat r c nr))\n      (recv (cat r c nr nc)) (send (enc nr nc (privk r)))\n      (recv (enc nr nc r (privk c))))\n    (uniq-orig nr))\n  (defrole card\n    (vars (r c name) (opts nr mesg) (sel nc text))\n    (trace (recv (cat r opts)) (send (cat r c sel)) (recv (cat r c nr))\n      (send (cat r c nr nc)) (recv (enc nr nc (privk r)))\n      (send (enc nr nc r (privk c))))\n    (uniq-orig nc)))",
+    "defprotocol_hash": "16842d05082c39b9a86a608acb7b0741d57355e55c6a4d0983e28961e97982f5",
+    "id": 8,
+    "name": "paywave_modified_2_sas"
+  },
+  "suggestion": {
+    "created_at": "2026-04-15 16:52:46",
+    "id": 7,
+    "modify_protocol": [
+      {
+        "message_locn": 5,
+        "modified_message": "(enc nr nc r opts (privk c))",
+        "role": "reader"
+      },
+      {
+        "message_locn": 5,
+        "modified_message": "(enc nr nc r opts (privk c))",
+        "role": "card"
+      }
+    ],
+    "query_id": 9,
+    "rationale": "The query is asking about authentication from the reader's pov.                   CPSA shows that the card must exist and that messages 2-5 between the reader and card are authenticated.                   Messages 0 and 1 are not authenticated. Do they need to be? The card and reader disagree about the 'opts' and 'sel' value in these messages, and these values only appear in the first two messages. Furthermore, these values are sent in the open and are not assumed to be uniquely originating. If the reader and card need to be in agreement about these, try first adding 'opts' (which is created by the reader) into the authenticated, encrypted messages (reader mesg 5) and (card mesg 5) and declaring it uniq-orig, if possible.",
+    "reward": 1.0,
+    "score": 1.0,
+    "type": "Missing_vars"
+  }
+}

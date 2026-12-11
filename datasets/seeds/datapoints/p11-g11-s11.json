@@ -1,0 +1,64 @@
+{
+  "_copyright": "© 2026 The MITRE Corporation. All Rights Reserved.",
+  "datapoint_id": "p11-g11-s11",
+  "format_version": 1,
+  "goal": {
+    "cpsa_analysis": "(comment \"CPSA 4.4.7\")\n(comment \"All input read from /tmp/cpsa/vvcju3hq.scm\")\n\n(defprotocol signal basic\n  (defrole init\n    (vars (a b name) (s skey) (m text))\n    (trace (send (enc m s (enc a (privk a)) (pubk b)))\n      (recv (enc m b s))))\n  (defrole resp\n    (vars (a b name) (s skey) (m text))\n    (trace (recv (enc m s (enc a (privk a)) (pubk b)))\n      (send (enc m b s))))\n  (defgenrule neqRl_indx\n    (forall ((x indx)) (implies (fact neq x x) (false))))\n  (defgenrule neqRl_strd\n    (forall ((x strd)) (implies (fact neq x x) (false))))\n  (defgenrule neqRl_mesg\n    (forall ((x mesg)) (implies (fact neq x x) (false)))))\n\n(defskeleton signal\n  (vars (s skey) (m text) (a b name))\n  (defstrand resp 2 (s s) (m m) (a a) (b b))\n  (non-orig (privk a))\n  (goals\n    (forall ((s skey) (a b name) (m text) (z0 strd))\n      (implies\n        (and (p \"resp\" z0 2) (p \"resp\" \"s\" z0 s) (p \"resp\" \"a\" z0 a)\n          (p \"resp\" \"m\" z0 m) (p \"resp\" \"b\" z0 b) (non (privk a)))\n        (exists ((z1 strd))\n          (and (p \"init\" z1 1) (p \"init\" \"s\" z1 s) (p \"init\" \"a\" z1 a)\n            (p \"init\" \"b\" z1 b) (p \"init\" \"m\" z1 m))))))\n  (traces\n    ((recv (enc m s (enc a (privk a)) (pubk b))) (send (enc m b s))))\n  (label 0)\n  (unrealized (0 0))\n  (maps ((0) ((s s) (a a) (b b) (m m))))\n  (origs)\n  (comment \"1 in cohort - 1 not yet seen\"))\n\n(defskeleton signal\n  (vars (s s-0 skey) (m m-0 text) (a b b-0 name))\n  (defstrand resp 2 (s s) (m m) (a a) (b b))\n  (defstrand init 1 (s s-0) (m m-0) (a a) (b b-0))\n  (precedes ((1 0) (0 0)))\n  (non-orig (privk a))\n  (goals\n    (forall ((s skey) (a b name) (m text) (z0 strd))\n      (implies\n        (and (p \"resp\" z0 2) (p \"resp\" \"s\" z0 s) (p \"resp\" \"a\" z0 a)\n          (p \"resp\" \"m\" z0 m) (p \"resp\" \"b\" z0 b) (non (privk a)))\n        (exists ((z1 strd))\n          (and (p \"init\" z1 1) (p \"init\" \"s\" z1 s) (p \"init\" \"a\" z1 a)\n            (p \"init\" \"b\" z1 b) (p \"init\" \"m\" z1 m))))))\n  (operation encryption-test (added-strand init 1) (enc a (privk a))\n    (0 0))\n  (strand-map 0)\n  (traces\n    ((recv (enc m s (enc a (privk a)) (pubk b))) (send (enc m b s)))\n    ((send (enc m-0 s-0 (enc a (privk a)) (pubk b-0)))))\n  (label 1)\n  (parent 0)\n  (realized)\n  (shape)\n  (satisfies\n    (no (p \"init\" \"m\" z1 m) (p \"init\" \"b\" z1 b) (p \"init\" \"s\" z1 s)\n      (s s) (a a) (b b) (m m) (z0 0)))\n  (maps ((0) ((s s) (a a) (b b) (m m))))\n  (origs))\n\n(comment \"Nothing left to do\")",
+    "created_at": "2026-04-15 16:46:07",
+    "defgoal": "(defgoal signal\n  (forall ((s skey) (a b name) (m text) (z0 strd))\n    (implies \n      (and (p \"resp\" z0 2)\n        (p \"resp\" \"s\" z0 s)\n        (p \"resp\" \"a\" z0 a)\n        (p \"resp\" \"m\" z0 m)\n        (p \"resp\" \"b\" z0 b)\n        (non (privk a)))\n      (exists ((z1 strd))\n        (and (p \"init\" z1 1)\n          (p \"init\" \"s\" z1 s)\n          (p \"init\" \"a\" z1 a)\n          (p \"init\" \"b\" z1 b)\n          (p \"init\" \"m\" z1 m))))))",
+    "goal_type": "authentication",
+    "id": 11,
+    "protocol_id": 11,
+    "shapes": [
+      {
+        "diff_vars": [
+          {
+            "role": "init",
+            "values": {
+              "b": "b-0",
+              "m": "m-0",
+              "s": "s-0"
+            }
+          }
+        ],
+        "goal_not_satisfied": "(p \"init\" \"m\" z1 m) (p \"init\" \"b\" z1 b) (p \"init\" \"s\" z1 s) (s s) (a a) (b b) (m m) (z0 0)",
+        "message_flow": [
+          "init (message 0) --> resp (message 0) \t:message not in agreement, not authenticated; encrypted message. init sends (send (enc m-0 s-0 (enc a (privk a)) (pubk b-0))) but resp receives (recv (enc m s (enc a (privk a)) (pubk b)))"
+        ],
+        "must_exist_roles": [
+          "resp",
+          "init"
+        ]
+      }
+    ]
+  },
+  "protocol": {
+    "augmented_from": null,
+    "created_at": "2026-04-15 16:40:03",
+    "defprotocol": "(defprotocol signal basic\n  (defrole init\n    (vars (a b name) (s skey) (d data) (m text))\n    (trace\n     (send (enc m s (enc a (privk a)) (pubk b)))\n     (recv (enc m b s))))\n  (defrole resp\n    (vars (a b name) (s skey) (d data) (m text))\n    (trace\n     (recv (enc m s (enc a (privk a)) (pubk b)))\n     (send (enc m b s)))))",
+    "defprotocol_hash": "9b161c61c8c63eeb0e7ce4f55f9ae47949a00a71b4aed79b203010f8e4044977",
+    "id": 11,
+    "name": "tmpuppnnhuf"
+  },
+  "suggestion": {
+    "created_at": "2026-04-15 16:52:46",
+    "id": 11,
+    "modify_protocol": [
+      {
+        "message_locn": 0,
+        "modified_message": "(enc m s (enc a b (privk a)) (pubk b))",
+        "role": "resp"
+      },
+      {
+        "message_locn": 0,
+        "modified_message": "(enc m s (enc a b (privk a)) (pubk b))",
+        "role": "init"
+      }
+    ],
+    "query_id": 11,
+    "rationale": "",
+    "reward": 1.0,
+    "score": 1.0,
+    "type": "Missing_vars"
+  }
+}

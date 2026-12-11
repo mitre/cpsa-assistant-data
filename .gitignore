@@ -1,0 +1,10 @@
+# © 2026 The MITRE Corporation. All Rights Reserved.
+
+__pycache__/
+*.py[cod]
+.DS_Store
+.venv/
+.env
+*.db-wal
+*.db-shm
+*.db-journal
