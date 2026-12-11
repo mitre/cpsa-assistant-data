@@ -9,8 +9,18 @@ Analyzer (CPSA), and repair suggestions.
 **Authors:** Lauren Brandt, Andres Molina-Markham, Paul D. Rowe, and Antonia
 Januszewicz — The MITRE Corporation.
 
-This directory is a standalone project: the exporter requires only Python 3.10
-or newer and its standard library, without installing `cpsa-assistant` or CPSA.
+The datasets are provided as SQLite databases and individual JSON files.
+Downloading and inspecting the data does not require installing CPSA Assistant.
+
+## Related repositories
+
+These three repositories accompany *Large Language Models to Improve Cryptographic Protocols*:
+
+| Repository | Contents |
+| --- | --- |
+| [cpsa-assistant](https://github.com/mitre/cpsa-assistant) | Protocol repair prompts, evaluation, dataset generation, reward, and score. |
+| [cpsa-ow-models](https://github.com/mitre/cpsa-ow-models) | GRPO and supervised fine-tuning of open-weight models, with model serving instructions. |
+| [cpsa-assistant-data](https://github.com/mitre/cpsa-assistant-data) | Released Seeds SQLite database and individual JSON data points. |
 
 ## Notice
 
@@ -30,17 +40,9 @@ This project contains content developed by The MITRE Corporation. If this code i
 project, it is requested that you send an email to opensource@mitre.org in order
 to let us know where this software is being used.
 
-## Export a database
+## Dataset contents
 
-From this project directory:
-
-```bash
-python3 export_dataset.py --db /path/to/protocol_seeds.db
-```
-
-The exporter opens the source read-only and creates a consistent SQLite backup,
-including committed data from a write-ahead log if present. It exports that
-snapshot to the following layout:
+The current release contains Seeds:
 
 ```text
 datasets/seeds/
@@ -48,23 +50,12 @@ datasets/seeds/
   schema.sql
   manifest.json
   datapoints/
-    p1-g1-s1.json
-    ...
+    *.json
 ```
 
-Choose a different destination with `--output /path/to/release-directory`.
-The snapshot is always named `protocol_seeds.db`, matching the Seeds release.
-
-The exporter refuses an existing destination by default. To regenerate a release:
-
-```bash
-python3 export_dataset.py --db /path/to/protocol_seeds.db --replace
-```
-
-`--replace` replaces the entire generated destination, including any manual
-edits inside it, only after the new export succeeds. It accepts only a directory
-whose manifest identifies this exporter. Keep the source database and any
-unrelated files outside that destination.
+The SQLite database and JSON files provide two representations of the same data.
+`schema.sql` describes the database tables; `manifest.json` records row counts,
+file names, and SHA-256 checksums for the database, schema, and JSON files.
 
 ## What is in each data-point file?
 
@@ -84,17 +75,11 @@ suggestion IDs; IDs remain stable when those source IDs are retained.
 `shapes` and `modify_protocol` are decoded from SQLite JSON text into JSON arrays.
 Nulls remain null. All other column values are retained, including original CPSA
 text, timestamps, IDs, and stored numeric metrics. The SQLite snapshot retains
-the original serialized JSON text as well. This exporter does not run CPSA,
-regenerate analyses, recompute metrics, or filter on reward or score.
+the original serialized JSON text as well. Analyses, rewards, and scores are
+provided as stored in the source database.
 
 All protocol and goal rows remain in the SQLite snapshot, including those
 without suggestions. Such rows do not produce complete data-point JSON files.
-Invalid JSON, missing required schema fields, integrity failures, and orphaned
-goal or suggestion references stop the export rather than silently omitting data.
-
-`manifest.json` records row counts, the data-point file list, and SHA-256 checksums
-for each JSON file, the SQLite snapshot, and the schema. It records only the
-source filename, not the source machine's absolute path.
 
 Each data-point JSON file and the manifest include a `_copyright` field. The
 schema has a SQL copyright comment. The SQLite snapshot's contents, schema,
@@ -103,36 +88,23 @@ at the project root: see [LICENSE](LICENSE) and [NOTICE](NOTICE).
 
 ## Use the released data
 
-Download or clone this project, then point your `cpsa-assistant` workspace's
-`config/databases.toml` at the snapshot:
+Clone the public data repository:
+
+```bash
+git clone https://github.com/mitre/cpsa-assistant-data.git
+```
+
+Install and configure [CPSA Assistant](https://github.com/mitre/cpsa-assistant), then
+point its workspace's `config/databases.toml` at the downloaded snapshot:
 
 ```toml
 [databases]
-seeds = "/absolute/path/to/data-for-release/datasets/seeds/protocol_seeds.db"
+seeds = "/absolute/path/to/cpsa-assistant-data/datasets/seeds/protocol_seeds.db"
 ```
+
+This repository currently includes Seeds. Generate Augmentations and Interleavings
+with the [CPSA Assistant dataset workflows](https://github.com/mitre/cpsa-assistant/tree/main/docs/datasets).
+For model training, see [cpsa-ow-models](https://github.com/mitre/cpsa-ow-models).
 
 JSON files allow inspection and reuse without SQLite tooling. The database can
 be used directly by the existing evaluation and generation commands.
-
-## Contributions and reproducibility
-
-The SQLite snapshot is the source for this initial export; JSON files are an
-export for inspection and review. This script is **one-way**: editing a JSON file
-does not update SQLite. A future contribution workflow that accepts JSON edits
-will need an importer and validation before rebuilding the release database.
-
-For now, submit a changed source database together with regenerated JSON files
-so reviewers can inspect the data changes. Regenerate the complete export using
-the command above and include the updated manifest. Preserve an unchanged,
-versioned snapshot for reproducing the paper; publish later additions under a
-new dataset version. The exporter preserves existing validation results but does
-not independently establish that contributed repairs are correct.
-
-Run the exporter checks with:
-
-```bash
-python3 -m unittest discover -s tests -v
-```
-
-The release status above is retained from the source project. Confirm the
-distribution status before publishing this project externally.
